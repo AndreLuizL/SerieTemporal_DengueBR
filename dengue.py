@@ -111,14 +111,38 @@ serie = criar_serie(dados_limpos)
 serie['casos_suavizados'] = serie['casos'].rolling(window=3, center=True).mean()
 
 #Plotando a série antes e após a suavização
+# plt.figure(figsize=(14,5))
+# plt.plot(serie['data'], serie['casos'], label='Original', alpha=0.5)
+# plt.plot(serie['data'], serie['casos_suavizados'], label='Média Móvel (3 meses)', color='red')
+# plt.title('Casos de Dengue no Brasil (2016-2025)')
+# plt.xlabel('Data')
+# plt.ylabel('Casos')
+# plt.legend()
+# plt.tight_layout()
+# plt.show()
+
+#ANÁLISE EXPLORATÓRIA
+from statsmodels.tsa.seasonal import seasonal_decompose
+
+serie_indexada = serie.set_index('data')['casos']
+decomposicao = seasonal_decompose(serie_indexada, model='additive', period=12)
+decomposicao.plot()
+plt.suptitle('Decomposição da Série - Casos de Dengue Brasil', y=1.02)
+plt.tight_layout()
+plt.show()
+
+#Verificação visual de estacionariedade
+media_movel = serie['casos'].rolling(window=12).mean()
+desvio_movel = serie['casos'].rolling(window=12).std()
+
 plt.figure(figsize=(14,5))
 plt.plot(serie['data'], serie['casos'], label='Original', alpha=0.5)
-plt.plot(serie['data'], serie['casos_suavizados'], label='Média Móvel (3 meses)', color='red')
-plt.title('Casos de Dengue no Brasil (2016-2025)')
+plt.plot(serie['data'], media_movel, label='Média Móvel (12 meses)', color='red')
+plt.plot(serie['data'], desvio_movel, label='Desvio Padrão Móvel (12 meses)', color='green')
+plt.title('Verificação Visual de Estacionariedade')
 plt.xlabel('Data')
 plt.ylabel('Casos')
 plt.legend()
 plt.tight_layout()
 plt.show()
-
 
