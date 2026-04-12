@@ -146,3 +146,40 @@ plt.legend()
 plt.tight_layout()
 plt.show()
 
+#TESTE DE DICKEY-FULLER
+from statsmodels.tsa.stattools import adfuller
+
+resultado = adfuller(serie['casos'].dropna())
+
+print("=== TESTE DE DICKEY-FULLER ===")
+print(f"Estatística do teste: {resultado[0]:.4f}")
+print(f"p-valor: {resultado[1]:.4f}")
+print(f"Valores críticos:")
+for chave, valor in resultado[4].items():
+    print(f"   {chave}: {valor:.4f}")
+
+
+#DIFERENCIAÇÃO
+#Aplicando a diferenciação de ordem 1
+serie['casos_diff1'] = serie['casos'].diff(periods=1)
+
+#Teste ADF na série diferenciada
+resultado_diff = adfuller(serie['casos_diff1'].dropna())
+
+print("=== TESTE DE DICKEY-FULLER - SÉRIE DIFERENCIADA (ORDEM 1) ===")
+print(f"Estatística do teste: {resultado_diff[0]:.4f}")
+print(f"p-valor: {resultado_diff[1]:.4f}")
+print(f"Valores críticos:")
+for chave, valor in resultado_diff[4].items():
+    print(f"   {chave}: {valor:.4f}")
+
+#Plotando o gráfico da série diferenciada
+plt.figure(figsize=(14,5))
+plt.plot(serie['data'], serie['casos_diff1'], label='Diferenciação Ordem 1', color='purple')
+plt.axhline(y=0, color='black', linestyle='--', alpha=0.5)
+plt.title('Série Diferenciada (Ordem 1) - Casos de Dengue Brasil')
+plt.xlabel('Data')
+plt.ylabel('Diferença de Casos')
+plt.legend()
+plt.tight_layout()
+plt.show()
